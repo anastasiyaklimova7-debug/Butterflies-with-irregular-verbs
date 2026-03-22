@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spring Butterflies - Irregular Verbs</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #e0f7fa;
+    }
+
+    body {
+      background-image: url('https://i.postimg.cc/xqryckzf/clean_image_(56).png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .butterfly {
+      width: 180px;
+      height: 180px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      position: absolute;
+      cursor: pointer;
+      transition: transform 0.2s;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+    }
+
+    /* Класс для разворота бабочки по направлению полета */
+    .flipped {
+      transform: scaleX(-1);
+    }
+
+    .score {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 50;
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 2px solid #a8e6cf;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      display: none;
+    }
+
+    .start-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      font-weight: bold;
+      background: #ff8b94;
+      color: white;
+      padding: 15px 40px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 139, 148, 0.4);
+      transition: all 0.2s;
+      z-index: 100;
+    }
+
+    .start-btn:hover {
+      background: #ff7480;
+      transform: translate(-50%, -52%);
+      box-shadow: 0 12px 25px rgba(255, 139, 148, 0.5);
+    }
+
+    .question-box {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 20px;
+      border: 3px solid #a8e6cf;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 100;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    #questionText {
+      font-size: 32px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 20px;
+      letter-spacing: 2px;
+    }
+
+    #answerInput {
+      font-size: 24px;
+      padding: 12px 20px;
+      width: 80%;
+      margin: 15px 0;
+      border: 2px solid #dcedc1;
+      border-radius: 12px;
+      outline: none;
+      text-align: center;
+      font-family: inherit;
+      color: #555;
+    }
+
+    #answerInput:focus {
+      border-color: #ff8b94;
+      box-shadow: 0 0 10px rgba(255, 139, 148, 0.3);
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      font-size: 18px;
+      padding: 12px 30px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .btn-send {
+      background: #a8e6cf;
+      color: #2b6b54;
+    }
+
+    .btn-send:hover {
+      background: #95dec4;
+      transform: translateY(-2px);
+    }
+
+    .btn-close {
+      background: #f1f1f1;
+      color: #666;
+    }
+
+    .btn-close:hover {
+      background: #e2e2e2;
+    }
+
+    #feedbackMsg {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 15px;
+      min-height: 24px;
+    }
+
+    .final-message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 20px;
+      border: 3px solid #ffd3b6;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+      text-align: center;
+    }
+
+    .final-message h2 {
+      color: #ff8b94;
+      font-size: 36px;
+      margin-top: 0;
+    }
+
+    .particle {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+
+<div class="score" id="score">Score: 0 / 24</div>
+<button class="start-btn" id="startBtn">Play Game</button>
+
+<div class="question-box" id="questionBox">
+  <div id="questionText">do - ? - done</div>
+  <input type="text" id="answerInput" autocomplete="off" placeholder="Type the missing form...">
+  <div id="feedbackMsg"></div>
+  <div class="controls">
+    <button class="btn btn-send" onclick="checkAnswer()">Send</button>
+  </div>
+</div>
+
+<div class="final-message" id="finalMessage">
+  <h2>You did great! 🌸</h2>
+  <button class="btn btn-send" id="playAgainBtn">Play Again</button>
+</div>
+
+<script>
+  // Полный список глаголов
+  const verbsData = [
+    { v1: 'draw', v2: 'drew', v3: 'drawn' },
+    { v1: 'do', v2: 'did', v3: 'done' },
+    { v1: 'drink', v2: 'drank', v3: 'drunk' },
+    { v1: 'drive', v2: 'drove', v3: 'driven' },
+    { v1: 'eat', v2: 'ate', v3: 'eaten' },
+    { v1: 'fall', v2: 'fell', v3: 'fallen' },
+    { v1: 'feel', v2: 'felt', v3: 'felt' },
+    { v1: 'find', v2: 'found', v3: 'found' },
+    { v1: 'fly', v2: 'flew', v3: 'flown' },
+    { v1: 'forget', v2: 'forgot', v3: 'forgotten' },
+    { v1: 'get', v2: 'got', v3: 'got' },
+    { v1: 'give', v2: 'gave', v3: 'given' },
+    { v1: 'go', v2: 'went', v3: 'gone' },
+    { v1: 'grow', v2: 'grew', v3: 'grown' },
+    { v1: 'have', v2: 'had', v3: 'had' },
+    { v1: 'hear', v2: 'heard', v3: 'heard' },
+    { v1: 'hit', v2: 'hit', v3: 'hit' },
+    { v1: 'hold', v2: 'held', v3: 'held' },
+    { v1: 'hurt', v2: 'hurt', v3: 'hurt' },
+    { v1: 'keep', v2: 'kept', v3: 'kept' },
+    { v1: 'know', v2: 'knew', v3: 'known' },
+    { v1: 'leave', v2: 'left', v3: 'left' },
+    { v1: 'let', v2: 'let', v3: 'let' },
+    { v1: 'lie', v2: 'lay', v3: 'lain' }
+  ];
+
+  const butterflyImages = [
+    'url("https://i.postimg.cc/kDrFBVb9/Gemini_Generated_Image_d7hj3ld7hj3ld7hj.png")',
+    'url("https://i.postimg.cc/Yjcfh4WK/Gemini_Generated_Image_vcpe1mvcpe1mvcpe.png")'
+  ];
+
+  // Векторные цветы (SVG) для правильных ответов
+  const flowerSVGs = [
+    `<svg viewBox="0 0 100 100" width="40" height="40"><circle cx="50" cy="50" r="15" fill="#FFD700"/><path d="M50,15 C55,5 65,5 65,25 C75,15 85,25 75,35 C90,35 90,50 80,50 C90,50 90,65 75,65 C85,75 75,85 65,75 C65,95 55,95 50,85 C45,95 35,95 35,75 C25,85 15,75 25,65 C10,65 10,50 20,50 C10,50 10,35 25,35 C15,25 25,15 35,25 C35,5 45,5 50,15 Z" fill="#FF69B4" opacity="0.9"/></svg>`,
+    `<svg viewBox="0 0 100 100" width="40" height="40"><circle cx="50" cy="50" r="12" fill="#FFA500"/><path d="M50,10 L55,35 L80,20 L65,45 L90,60 L65,65 L70,90 L50,70 L30,90 L35,65 L10,60 L35,45 L20,20 L45,35 Z" fill="#87CEEB" opacity="0.9"/></svg>`,
+    `<svg viewBox="0 0 100 100" width="40" height="40"><circle cx="50" cy="50" r="15" fill="#FF1493"/><circle cx="50" cy="20" r="15" fill="#FFB6C1"/><circle cx="80" cy="50" r="15" fill="#FFB6C1"/><circle cx="50" cy="80" r="15" fill="#FFB6C1"/><circle cx="20" cy="50" r="15" fill="#FFB6C1"/></svg>`
+  ];
+
+  let score = 0;
+  let maxScore = 24;
+  let butterflies = [];
+  let currentButterfly = null;
+  
+  let currentVerbData = null;
+  let missingIndex = 0; // 0, 1 или 2 (какая форма пропущена)
+
+  // Функция для перемешивания массива глаголов перед началом игры
+  function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+  }
+
+  function createButterfly(index) {
+    const butterfly = document.createElement('div');
+    butterfly.className = 'butterfly';
+    butterfly.style.backgroundImage = butterflyImages[index % 2];
+
+    let size = 180;
+    let x = Math.random() * (window.innerWidth - size);
+    let y = Math.random() * (window.innerHeight - size);
+    
+    // Базовая скорость (замедлено)
+    let dx = (Math.random() > 0.5 ? 1 : -1) * (0.2 + Math.random() * 0.4);
+    let dy = (Math.random() > 0.5 ? 1 : -1) * (0.1 + Math.random() * 0.3);
+    let time = Math.random() * 100;
+
+    butterfly.style.left = x + 'px';
+    butterfly.style.top = y + 'px';
+
+    butterfly.addEventListener('click', () => {
+      openQuestion(butterfly);
+    });
+
+    document.body.appendChild(butterfly);
+    // Закрепляем уникальный глагол за каждой бабочкой
+    butterflies.push({ el: butterfly, isPaused: false, verbData: verbsData[index] });
+
+    function animate() {
+      // Ищем объект бабочки в массиве, чтобы проверить, не на паузе ли она
+      const state = butterflies.find(b => b.el === butterfly);
+      if (!state || state.isPaused) {
+        if (document.body.contains(butterfly)) {
+          requestAnimationFrame(animate);
+        }
+        return;
+      }
+
+      // Плавное порхание по синусоиде (замедлено)
+      time += 0.02;
+      let flutterX = Math.cos(time * 0.8) * 0.5;
+      let flutterY = Math.sin(time) * 0.8;
+
+      x += dx + flutterX;
+      y += dy + flutterY;
+
+      // Отражение от краев
+      if (x <= 0 || x + size >= window.innerWidth) {
+        dx = -dx;
+        x = Math.max(0, Math.min(window.innerWidth - size, x));
+      }
+      if (y <= 0 || y + size >= window.innerHeight) {
+        dy = -dy;
+        y = Math.max(0, Math.min(window.innerHeight - size, y));
+      }
+
+      // Разворот картинки в зависимости от направления
+      if (dx > 0) {
+        butterfly.style.transform = 'scaleX(1)';
+      } else {
+        butterfly.style.transform = 'scaleX(-1)';
+      }
+
+      butterfly.style.left = x + 'px';
+      butterfly.style.top = y + 'px';
+
+      if (document.body.contains(butterfly)) {
+        requestAnimationFrame(animate);
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  function startGame() {
+    document.getElementById('startBtn').style.display = 'none';
+    document.getElementById('finalMessage').style.display = 'none';
+    document.querySelector('.score').style.display = 'block';
+    
+    score = 0;
+    updateScore();
+    
+    // Очистка старых бабочек
+    butterflies.forEach(b => b.el.remove());
+    butterflies = [];
+
+    // Перемешиваем глаголы, чтобы в каждой новой игре они доставались разным бабочкам
+    shuffleArray(verbsData);
+
+    // Создаем 24 бабочки
+    for (let i = 0; i < maxScore; i++) {
+      createButterfly(i);
+    }
+  }
+
+  function openQuestion(butterflyEl) {
+    currentButterfly = butterflyEl;
+    
+    // Останавливаем нажатую бабочку
+    const state = butterflies.find(b => b.el === butterflyEl);
+    if(state) state.isPaused = true;
+
+    // Генерируем вопрос на основе привязанного к этой бабочке глагола
+    currentVerbData = state.verbData;
+    missingIndex = Math.floor(Math.random() * 3); // 0, 1 или 2
+    
+    let forms = [currentVerbData.v1, currentVerbData.v2, currentVerbData.v3];
+    forms[missingIndex] = "?";
+    
+    document.getElementById('questionText').innerText = forms.join(' - ');
+    document.getElementById('answerInput').value = '';
+    document.getElementById('feedbackMsg').innerText = '';
+    document.getElementById('questionBox').style.display = 'block';
+    document.getElementById('answerInput').focus();
+  }
+
+  function checkAnswer() {
+    let userInput = document.getElementById('answerInput').value.trim().toLowerCase();
+    
+    // Достаем правильный ответ в зависимости от того, что скрыли
+    let correctAnswer = Object.values(currentVerbData)[missingIndex].toLowerCase();
+
+    if (userInput === correctAnswer) {
+      // Верно!
+      document.getElementById('feedbackMsg').style.color = '#2b6b54';
+      document.getElementById('feedbackMsg').innerText = 'Correct! 🌸';
+      
+      // Показываем полный и правильный ответ вместо знака вопроса
+      let fullForms = [currentVerbData.v1, currentVerbData.v2, currentVerbData.v3];
+      document.getElementById('questionText').innerText = fullForms.join(' - ');
+      
+      // Озвучиваем формы диктором
+      speakVerbs(fullForms);
+
+      createExplosion('success');
+      
+      setTimeout(() => {
+        document.getElementById('questionBox').style.display = 'none';
+        if (currentButterfly) {
+          currentButterfly.remove(); // Убираем пойманную бабочку
+        }
+        score++;
+        updateScore();
+
+        if (score >= maxScore) {
+          document.getElementById('finalMessage').style.display = 'block';
+        }
+      }, 4000); // Увеличили задержку до 4 секунд, чтобы успеть прочитать и послушать
+
+    } else {
+      // Неверно!
+      document.getElementById('feedbackMsg').style.color = '#ff4d4d';
+      document.getElementById('feedbackMsg').innerText = 'Incorrect, try again!';
+      createExplosion('error');
+    }
+  }
+
+  function closeQuestion() {
+    document.getElementById('questionBox').style.display = 'none';
+    // Отпускаем бабочку обратно
+    const state = butterflies.find(b => b.el === currentButterfly);
+    if(state) state.isPaused = false;
+    currentButterfly = null;
+  }
+
+  function updateScore() {
+    document.getElementById('score').innerText = `Score: ${score} / ${maxScore}`;
+  }
+
+  // Озвучиваем глаголы (TTS)
+  function speakVerbs(formsArray) {
+    if ('speechSynthesis' in window) {
+      // Отменяем предыдущие озвучки, если они еще идут
+      window.speechSynthesis.cancel();
+      const textToSpeak = formsArray.join(', ');
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      utterance.lang = 'en-US'; // Читаем на английском
+      utterance.rate = 0.8;     // Слегка замедленный темп для лучшего понимания
+      window.speechSynthesis.speak(utterance);
+    }
+  }
+
+  // Эффекты частиц (Цветы или Сердца)
+  function createExplosion(type) {
+    const box = document.getElementById('questionBox');
+    const rect = box.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    for (let i = 0; i < 25; i++) {
+      let el = document.createElement('div');
+      el.className = 'particle';
+      
+      if (type === 'success') {
+        el.innerHTML = flowerSVGs[Math.floor(Math.random() * flowerSVGs.length)];
+      } else {
+        el.innerText = '💔';
+        el.style.fontSize = (Math.random() * 20 + 20) + 'px';
+      }
+
+      el.style.left = centerX + 'px';
+      el.style.top = centerY + 'px';
+      document.body.appendChild(el);
+
+      let angle = Math.random() * Math.PI * 2;
+      let velocity = Math.random() * 4 + 2; // Более медленный разлет частиц
+      let vx = Math.cos(angle) * velocity;
+      let vy = Math.sin(angle) * velocity - 1; // Начальный подброс меньше
+      let rot = Math.random() * 360;
+      let rotSpeed = (Math.random() - 0.5) * 8; // Медленное вращение
+      let opacity = 1;
+
+      function animateParticle() {
+        let currentX = parseFloat(el.style.left);
+        let currentY = parseFloat(el.style.top);
+
+        currentX += vx;
+        currentY += vy;
+        vy += 0.03; // Меньшая гравитация, частицы парят дольше
+        rot += rotSpeed;
+        opacity -= 0.005; // Исчезают дольше
+
+        el.style.left = currentX + 'px';
+        el.style.top = currentY + 'px';
+        
+        // Вращение и прозрачность
+        if (type === 'success') {
+           el.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
+        } else {
+           el.style.transform = `translate(-50%, -50%)`; // сердца не вращаем сильно
+        }
+        
+        el.style.opacity = opacity;
+
+        if (opacity > 0) {
+          requestAnimationFrame(animateParticle);
+        } else {
+          el.remove();
+        }
+      }
+      requestAnimationFrame(animateParticle);
+    }
+  }
+
+  // Обработчики кнопок
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('playAgainBtn').addEventListener('click', startGame);
+
+  // Обработка клавиши Enter при вводе ответа
+  document.getElementById('answerInput').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+      checkAnswer();
+    }
+  });
+</script>
+
+</body>
+</html>
